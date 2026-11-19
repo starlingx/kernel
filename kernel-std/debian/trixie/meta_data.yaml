@@ -3,7 +3,7 @@ debver: 6.18.59
 debname: linux
 dl_hook: dl_hook
 dl_files:
-  linux-6.18.59.tar.xz:
+  linux_6.18.59.orig.tar.xz:
     topdir: null
     url:
       "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.59.tar.xz"
