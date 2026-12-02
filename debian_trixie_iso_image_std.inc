@@ -39,15 +39,11 @@ scst-common
 # libbnxt_re - Broadcom Infiniband verbs library
 libbnxt-re
 
-#kernel-std/kernel-rt
-linux-headers-6.18.59+deb13-amd64
-linux-rt-headers-6.18.59+deb13-rt-amd64
-linux-headers-6.18.59+deb13-common
-linux-rt-headers-6.18.59+deb13-rt-common
-linux-image-6.18.59+deb13-amd64-unsigned
-linux-rt-image-6.18.59+deb13-rt-amd64-unsigned
-linux-kbuild-6.18.59+deb13
-linux-rt-kbuild-6.18.59+deb13-rt
+# kernel-std/kernel-rt
+linux-headers-stx-amd64
+linux-rt-headers-stx-amd64
+linux-image-stx-amd64
+linux-rt-image-stx-amd64
 linux-libc-dev
 linux-perf
 linux-cpupower
