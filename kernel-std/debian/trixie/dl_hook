@@ -8,13 +8,10 @@
 KERNEL_DIR=linux-6.18.59
 DEBIAN_FILE=linux_6.18.15-1~bpo13%2B1.debian.tar.xz
 
-# The kernel source is the upstream tarball from kernel.org. Make the
-# orig tarball under the name that dpkg-source expects for the package.
-UPSTREAM_FILE=linux-6.18.59.tar.xz
+# The kernel.org tarball is saved as the orig tarball by meta_data.yaml
 ORIG_FILE=linux_6.18.59.orig.tar.xz
-cp ${UPSTREAM_FILE} ${ORIG_FILE}
 
-tar xvf ${UPSTREAM_FILE}
+tar xvf ${ORIG_FILE}
 if [ $? -ne 0 ]
 then
     echo "tar failed: linux kernel source!"
