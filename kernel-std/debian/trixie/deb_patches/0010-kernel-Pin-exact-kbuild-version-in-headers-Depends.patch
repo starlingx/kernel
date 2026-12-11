@@ -1,0 +1,40 @@
+From 29123fe5a0f97e82ae981664d9d22749fc4c9c36 Mon Sep 17 00:00:00 2001
+From: Catalin Rapiteanu <viorel-catalin.rapiteanu@windriver.com>
+Date: Fri, 11 Dec 2026 12:29:56 +0200
+Subject: [PATCH] kernel: Pin exact kbuild version in headers Depends
+
+linux-headers-<abiname>-amd64 depends on linux-kbuild-<abiname>
+without a version, while its other dependencies on packages built
+from the same source are pinned exactly. The kbuild package name
+only tracks the upstream kernel version, so after a kernel rebuild
+with a new .stx.N revision apt considers the dependency satisfied
+by the old linux-kbuild package and does not upgrade it.
+
+The StarlingX metapackages should reference the kernel only through
+the abiname-free linux-headers-stx-amd64 package, so that they do
+not have to change on every kernel upgrade. For this to work, the
+exact versions of the kernel packages must come from the kernel
+dependencies. Pin linux-kbuild-<abiname> to ${source:Version}, the
+same way as linux-headers-<abiname>-common.
+
+Signed-off-by: Catalin Rapiteanu <viorel-catalin.rapiteanu@windriver.com>
+---
+ debian/templates/headers.control.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/debian/templates/headers.control.in b/debian/templates/headers.control.in
+index d1c5f32..a32d3eb 100644
+--- a/debian/templates/headers.control.in
++++ b/debian/templates/headers.control.in
+@@ -6,7 +6,7 @@ Depends:
+  linux-base (>= 4.12~),
+  linux-base-@abiname@@localversion@ (= ${binary:Version}),
+  linux-headers-@abiname@-common@localversion_headers@ (= ${source:Version}),
+- linux-kbuild-@abiname@,
++ linux-kbuild-@abiname@ (= ${source:Version}),
+  ${misc:Depends}
+ Description: Header files for Linux @abiname@@localversion@
+  This package provides the architecture-specific kernel header files
+-- 
+2.47.3
+

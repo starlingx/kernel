@@ -7,3 +7,4 @@
 0007-defines-Keep-only-x86-amd64-architecture.patch
 0008-gencontrol-Replace-gcc-14-for-host-with-gcc-14-in-he.patch
 0009-kernel-std-unset-LOCK_DOWN_IN_EFI_SECURE_BOOT.patch
+0010-kernel-Pin-exact-kbuild-version-in-headers-Depends.patch
