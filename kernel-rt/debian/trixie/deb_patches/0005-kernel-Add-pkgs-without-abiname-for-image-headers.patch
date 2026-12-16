@@ -3,19 +3,23 @@ From: Li Zhou <li.zhou@windriver.com>
 Date: Tue, 12 Sep 2023 14:20:59 +0800
 Subject: [PATCH] kernel-rt: Add pkgs without abiname for image/headers
 
-Add 2 packages linux-rt-image-stx-amd64/linux-rt-headers-stx-amd64
-which don't have abiname in their names. They depend on packages with
-abiname in names. Then we can use these 2 packages in anywhere
+Add 3 packages linux-rt-image-stx-amd64, linux-rt-headers-stx-amd64
+and linux-rt-image-stx-amd64-dbg which don't have abiname in
+their names. They depend on packages with abiname in names.
+Then we can use these packages in anywhere
 that involves image/headers packages (e.g. Build-Depends/yaml config
 and so on). When the abiname is changed later in any kernel upgrading
 we don't need change above places involved any more.
 
+linux-rt-image-stx-amd64-dbg is for packages that build against
+the kernel debug symbols (the vmlinux in the -dbg package).
+
 We don't use the linux-rt-image-amd64/linux-rt-headers-amd64 as Debian does
 because they are built by linux-rt-signed-amd64, and coupled with signed
-kernel. We don't follow Debian's signing process so we create 2 new
+kernel. We don't follow Debian's signing process so we create new
 packages which are coupled with unsigned image.
 
-Add the 2 new packages in init control file of "debian" folder, or else
+Add the new packages in init control file of "debian" folder, or else
 a wrong build sequence ( OOT kernel modules are ahead of kernel ) will
 be determined because it is deduced from init control files of
 packages. The build error for kernel modules is like:
@@ -29,23 +33,24 @@ NOT regenerated from debian/templates/*.control.in at dsc-creation time
 only to extra.control.in is therefore not enough: the names never reach
 the ".dsc" "Binary:" field, the scheduler never learns that the OOT
 kernel modules build-depend on the kernel, and it schedules them in
-parallel with the kernel. Add the two meta-packages to the static
+parallel with the kernel. Add the meta-packages to the static
 debian/control as well so they are advertised in the ".dsc" and the
 modules are correctly ordered after the kernel.
 
 Signed-off-by: Li Zhou <li.zhou@windriver.com>
 [cr: Adapted the patch for kernel 6.18.15 on trixie.]
+[cr: Added linux-rt-image-stx-amd64-dbg for the kernel debug symbols.]
 Signed-off-by: Catalin Rapiteanu <viorel-catalin.rapiteanu@windriver.com>
 ---
- debian/control                    | 16 ++++++++++++++++
- debian/templates/extra.control.in | 17 +++++++++++++++++
- 2 files changed, 33 insertions(+)
+ debian/control                    | 26 ++++++++++++++++++++++++++
+ debian/templates/extra.control.in | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 54 insertions(+)
 
 diff --git a/debian/control b/debian/control
 index 1234560..1234561 100644
 --- a/debian/control
 +++ b/debian/control
-@@ -14,6 +14,22 @@ Description: Inspection and simple manipulation of BPF programs and maps
+@@ -14,6 +14,32 @@ Description: Inspection and simple manipulation of BPF programs and maps
   The bpftool command allows for inspection and simple modification of
   Berkeley Packet Filter (BPF) objects on the system.
  
@@ -65,6 +70,16 @@ index 1234560..1234561 100644
 + This package depends on the architecture-specific header files for the latest
 + Linux kernel amd64 configuration.
 +
++Package: linux-rt-image-stx-amd64-dbg
++Build-Profiles: <!stage1 !pkg.linux.nokernel !pkg.linux.nokerneldbg !pkg.linux.quick>
++Depends: ${misc:Depends}
++Architecture: amd64
++Section: debug
++Priority: optional
++Description: Debug symbols for RT Linux amd64 configuration (meta-package)
++ This package depends on the detached debug symbols for the latest
++ unsigned RT Linux kernel amd64 configuration.
++
  Package: hyperv-daemons
  Architecture: amd64 arm64 i386 x32
  Section: admin
@@ -72,7 +87,7 @@ diff --git a/debian/templates/extra.control.in b/debian/templates/extra.control.
 index e69de29..1234567 100644
 --- a/debian/templates/extra.control.in
 +++ b/debian/templates/extra.control.in
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,28 @@
 +Package: linux-rt-image-stx-amd64
 +Meta-Rules-Target: meta
 +Build-Profiles: <!stage1 !pkg.linux.nokernel>
@@ -90,5 +105,16 @@ index e69de29..1234567 100644
 +Description: RT Header files for Linux amd64 configuration (meta-package)
 + This package depends on the architecture-specific header files for the latest
 + Linux kernel amd64 configuration.
++
++Package: linux-rt-image-stx-amd64-dbg
++Meta-Rules-Target: meta
++Build-Profiles: <!stage1 !pkg.linux.nokernel !pkg.linux.nokerneldbg !pkg.linux.quick>
++Depends: linux-rt-image-@abiname@-amd64-dbg (= ${binary:Version}), ${misc:Depends}
++Architecture: amd64
++Section: debug
++Priority: optional
++Description: Debug symbols for RT Linux amd64 configuration (meta-package)
++ This package depends on the detached debug symbols for the latest
++ unsigned RT Linux kernel amd64 configuration.
 -- 
 2.47.3
